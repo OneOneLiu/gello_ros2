@@ -22,7 +22,7 @@ class Args:
     start_joints: Tuple[float, ...] = (0.0, 0.0, 0.0, -1.571, 0.0, 1.571, 0.0)
     """The joint angles that the GELLO is placed in at (in radians)."""
 
-    joint_signs: Tuple[int, ...] = (1, -1, 1, -1, 1, 1, 1)
+    joint_signs: Tuple[int, ...] = (1, -1, 1, 1, 1, -1, 1)
     """Sign multipliers for each joint to account for motor direction."""
 
     gripper: bool = True
@@ -69,12 +69,11 @@ def determine_offsets(
         np.zeros(len(arm_joints_raw)),  # zero offsets since we are calculating them here
         joint_signs,
     )
-    print(f"arm_joints_raw: {arm_joints_raw}")
-    print(f"start_joints: {start_joints}")
-    print(f"joint_signs: {joint_signs}")
-    print(f"arm_joints_normalized: {arm_joints_normalized}")
     pose_differences = arm_joints_normalized - start_joints
-    offsets = np.round(pose_differences / (np.pi / 2)) * (np.pi / 2)
+    
+    pose_differences_raw = pose_differences * joint_signs
+    
+    offsets = np.round(pose_differences_raw / (np.pi / 2)) * (np.pi / 2)
     offsets_normalized = np.mod(offsets, 2 * np.pi)
     return offsets_normalized
 
